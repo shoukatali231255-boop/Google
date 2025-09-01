@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Search</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-text {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00dbde 0%, #fc00ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-icon {
+            font-size: 24px;
+            color: #00dbde;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            margin-left: 20px;
+            transition: color 0.3s;
+        }
+        
+        nav a:hover {
+            color: #00dbde;
+        }
+        
+        .sign-in {
+            background: linear-gradient(90deg, #00dbde 0%, #fc00ff 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-left: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.3s;
+        }
+        
+        .sign-in:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Main Content Styles */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 80px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00dbde 0%, #fc00ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-container {
+            width: 100%;
+            max-width: 650px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            width: 100%;
+            height: 55px;
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 0 60px;
+            font-size: 16px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        
+        .search-box:hover, .search-box:focus {
+            border-color: rgba(0, 219, 222, 0.5);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.12);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 25px;
+            top: 16px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .mic-icon {
+            position: absolute;
+            right: 25px;
+            top: 16px;
+            color: #00dbde;
+            cursor: pointer;
+        }
+        
+        .search-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .search-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 30px;
+            color: #ffffff;
+            padding: 12px 25px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        .search-btn:hover {
+            background: linear-gradient(90deg, #00dbde 0%, #fc00ff 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Ad Container */
+        .ad-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .ad-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .ad-text {
+            color: white;
+            font-size: 14px;
+        }
+        
+        .ad-button {
+            background: linear-gradient(90deg, #00dbde 0%, #fc00ff 100%);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.3s;
+        }
+        
+        .ad-button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .skip-ad {
+            position: absolute;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .skip-ad:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Results Section */
+        .results-container {
+            width: 100%;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: none;
+        }
+        
+        .result-count {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .result-item {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+        
+        .result-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .result-url {
+            color: #00dbde;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .result-title {
+            color: #ffffff;
+            font-size: 20px;
+            text-decoration: none;
+            margin-bottom: 10px;
+            display: block;
+            font-weight: 600;
+        }
+        
+        .result-title:hover {
+            color: #00dbde;
+        }
+        
+        .result-desc {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        
+        /* Footer Styles */
+        footer {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0 20px;
+            margin-top: auto;
+        }
+        
+        .footer-top {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            text-align: center;
+        }
+        
+        .footer-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: #00dbde;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            .search-container {
+                width: 90%;
+            }
+            
+            .footer-bottom {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+            
+            .search-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .search-btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            nav {
+                display: none;
+            }
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 40px 0;
+        }
+        
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #00dbde;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Particle background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(90deg, #00dbde 0%, #fc00ff 100%);
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle background -->
+    <div class="particles" id="particles"></div>
+    
+    <header>
+        <div class="logo">
+            <i class="fas fa-infinity logo-icon"></i>
+            <div class="logo-text">Infinite</div>
+        </div>
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">Images</a>
+            <a href="#">Videos</a>
+            <a href="#">News</a>
+        </nav>
+        <button class="sign-in">Sign In</button>
+    </header>
+    
+    <main>
+        <div class="hero">
+            <h1>Search Without Limits</h1>
+            <p>Infinite Search provides powerful results with a beautiful interface</p>
+        </div>
+        
+        <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-box" id="search-input" placeholder="Ask me anything...">
+            <i class="fas fa-microphone mic-icon"></i>
+        </div>
+        
+        <div class="search-buttons">
+            <button class="search-btn" id="infinite-search">Infinite Search</button>
+            <button class="search-btn" id="lucky">I'm Feeling Curious</button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>Exploring the infinite web for you...</p>
+        </div>
+        
+        <div class="results-container" id="results-container">
+            <div class="result-count" id="result-count"></div>
+            <div id="search-results"></div>
+        </div>
+    </main>
+    
+    <!-- Ad Container -->
+    <div class="ad-container">
+        <div class="ad-content">
+            <div class="ad-text">Special offer just for you! Click to learn more.</div>
+            <button class="ad-button">Discover Now</button>
+        </div>
+        <button class="skip-ad" id="skip-ad">Skip Ad</button>
+    </div>
+    
+    <footer>
+        <div class="footer-top">
+            United States
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-links">
+                <a href="#">About</a>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Settings</a>
+            </div>
+            <div class="footer-links">
+                <a href="#">Help</a>
+                <a href="#">Feedback</a>
+                <a href="#">Business</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // API Configuration
+        const API_KEY = 'AIzaSyD_3u7CEAFmHSv40w-AiYwFhzRpMlccQxQ';
+        const SEARCH_ENGINE_ID = 'a64b7c2375b434a3d';
+        
+        // DOM Elements
+        const searchInput = document.getElementById('search-input');
+        const infiniteSearchBtn = document.getElementById('infinite-search');
+        const luckyBtn = document.getElementById('lucky');
+        const resultsContainer = document.getElementById('results-container');
+        const searchResults = document.getElementById('search-results');
+        const resultCount = document.getElementById('result-count');
+        const loading = document.getElementById('loading');
+        const skipAdBtn = document.getElementById('skip-ad');
+        const adContainer = document.querySelector('.ad-container');
+        
+        // Event Listeners
+        infiniteSearchBtn.addEventListener('click', performSearch);
+        luckyBtn.addEventListener('click', performLuckySearch);
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+        
+        skipAdBtn.addEventListener('click', function() {
+            adContainer.style.display = 'none';
+        });
+        
+        // Create particle background
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 20 + 5;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 15;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}vw`;
+                particle.style.top = `${posY}vh`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Perform Search
+        function performSearch() {
+            const query = searchInput.value.trim();
+            if (query === '') return;
+            
+            // Show loading indicator
+            loading.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            
+            // Clear previous results
+            searchResults.innerHTML = '';
+            
+            // Create API request URL
+            const url = `https://www.googleapis.com/customsearch/v1?key=${API_KEY}&cx=${SEARCH_ENGINE_ID}&q=${encodeURIComponent(query)}`;
+            
+            // Fetch results
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    displayResults(data);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    loading.style.display = 'none';
+                    searchResults.innerHTML = '<p>Sorry, there was an error with your search. Please try again.</p>';
+                    resultsContainer.style.display = 'block';
+                });
+        }
+        
+        // Perform "I'm Feeling Curious" Search
+        function performLuckySearch() {
+            const query = searchInput.value.trim();
+            if (query === '') return;
+            
+            // Show loading indicator
+            loading.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            
+            // Create API request URL for a single result
+            const url = `https://www.googleapis.com/customsearch/v1?key=${API_KEY}&cx=${SEARCH_ENGINE_ID}&q=${encodeURIComponent(query)}&num=1`;
+            
+            // Fetch results
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.items && data.items.length > 0) {
+                        // Redirect to the first result
+                        window.location.href = data.items[0].link;
+                    } else {
+                        loading.style.display = 'none';
+                        searchResults.innerHTML = '<p>No results found for your search.</p>';
+                        resultsContainer.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    loading.style.display = 'none';
+                    searchResults.innerHTML = '<p>Sorry, there was an error with your search. Please try again.</p>';
+                    resultsContainer.style.display = 'block';
+                });
+        }
+        
+        // Display Search Results
+        function displayResults(data) {
+            // Hide loading indicator
+            loading.style.display = 'none';
+            
+            // Show results container
+            resultsContainer.style.display = 'block';
+            
+            // Update result count
+            if (data.searchInformation) {
+                resultCount.textContent = `About ${data.searchInformation.formattedTotalResults} results (${data.searchInformation.formattedSearchTime} seconds)`;
+            }
+            
+            // Display results
+            if (data.items && data.items.length > 0) {
+                data.items.forEach(item => {
+                    const resultElement = document.createElement('div');
+                    resultElement.className = 'result-item';
+                    
+                    resultElement.innerHTML = `
+                        <div class="result-url">${formatUrl(item.displayLink)}</div>
+                        <a href="${item.link}" class="result-title">${item.title}</a>
+                        <div class="result-desc">${item.snippet}</div>
+                    `;
+                    
+                    searchResults.appendChild(resultElement);
+                });
+            } else {
+                searchResults.innerHTML = '<p>No results found for your search.</p>';
+            }
+        }
+        
+        // Format URL for display
+        function formatUrl(url) {
+            try {
+                const urlObj = new URL(url);
+                return urlObj.hostname;
+            } catch (e) {
+                return url;
+            }
+        }
+        
+        // Initialize the app
+        createParticles();
+        
+        // Ad redirection
+        document.querySelector('.ad-button').addEventListener('click', function() {
+            window.open('https://www.revenuecpmgate.com/d9xaxtprj?key=02bbf96dd6acaea5017937635eae7344', '_blank');
+        });
+    </script>
+</body>
+</html>
